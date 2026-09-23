@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MedSimplifier Pro — Clinical Rx Decoder & Patient Safety Engine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Clinical-grade prescription simplifier, deterministic drug entity extractor, and pairwise interaction checker.">
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <div class="nav-container">
+      <div class="brand-group">
+        <div class="brand-logo-wrapper">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">MedSimplifier <span class="brand-badge">PRO v2.5</span></span>
+          <span class="brand-subtitle">Clinical NLP & Safety Intelligence</span>
+        </div>
+      </div>
+
+      <div class="nav-meta">
+        <div class="status-indicator">
+          <span class="status-dot"></span>
+          <span class="status-text">Pipeline Active</span>
+        </div>
+        <div class="nav-divider"></div>
+        <button type="button" class="nav-btn" onclick="resetApp()" title="Reset workspace">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Application Wrapper -->
+  <main class="app-main">
+    
+    <!-- Hero / Metrics Ribbon -->
+    <section class="metrics-ribbon">
+      <div class="metric-card">
+        <div class="metric-icon blue">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Architecture</div>
+          <div class="metric-value">Deterministic Hybrid</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon emerald">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Safety Decision</div>
+          <div class="metric-value">Zero-Hallucination</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon amber">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Interaction Engine</div>
+          <div class="metric-value">Pairwise DDI Lookup</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon purple">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div class="metric-info">
+          <div class="metric-label">Explanation Layer</div>
+          <div class="metric-value">Patient-Empathetic LLM</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Grid -->
+    <div class="workspace-grid">
+      
+      <!-- Left Column: Input Control Console -->
+      <section class="panel console-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-step">01</span>
+            <div>
+              <h2 class="panel-heading">Prescription Input</h2>
+              <p class="panel-subheading">Upload clinical documentation or load benchmark test cases</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Click Clinical Benchmarks -->
+        <div class="preset-section">
+          <div class="preset-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span>Standard Clinical Cases (1-Click Run)</span>
+          </div>
+          <div class="preset-chips">
+            <button type="button" class="preset-chip danger" onclick="loadPreset('major')">
+              <span class="chip-dot red"></span>
+              <span class="chip-text">Major Risk (Warfarin + Aspirin)</span>
+            </button>
+            <button type="button" class="preset-chip warning" onclick="loadPreset('moderate')">
+              <span class="chip-dot orange"></span>
+              <span class="chip-text">Moderate (Atorvastatin + Azithral)</span>
+            </button>
+            <button type="button" class="preset-chip success" onclick="loadPreset('safe')">
+              <span class="chip-dot green"></span>
+              <span class="chip-text">Safe Regimen (Dolo + Pan-D)</span>
+            </button>
+            <button type="button" class="preset-chip info" onclick="loadPreset('full')">
+              <span class="chip-dot blue"></span>
+              <span class="chip-text">Multi-Drug Case (5 Medicines)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="segmented-control">
+          <button type="button" class="seg-btn active" id="tab-image" onclick="switchTab('image')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Scan Image / Rx Photo</span>
+          </button>
+          <button type="button" class="seg-btn" id="tab-text" onclick="switchTab('text')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            <span>Clinical Text Editor</span>
+          </button>
+        </div>
+
+        <!-- Image Input Panel -->
+        <div class="input-view" id="panel-image">
+          <label class="dropzone" id="dropzone" for="fileInput">
+            <div class="dropzone-glow"></div>
+            <div class="dropzone-content">
+              <div class="dropzone-icon-box">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div class="dropzone-main-text" id="dropzoneTitle">Drop prescription image or browse</div>
+              <div class="dropzone-sub-text" id="dropzoneSub">Supports JPG, PNG, WEBP & PDF scans &bull; Auto-preprocessing enabled</div>
+              <div class="dropzone-badge" id="dropzoneBadge">Sample: sample_rx.png supported</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" class="visually-hidden">
+          </label>
+        </div>
+
+        <!-- Text Input Panel -->
+        <div class="input-view hidden" id="panel-text">
+          <div class="editor-wrapper">
+            <div class="editor-header">
+              <span>PRESCRIPTION_TRANSCRIPT.TXT</span>
+              <button type="button" class="editor-clear" onclick="clearText()">Clear</button>
+            </div>
+            <textarea id="textInput" spellcheck="false" placeholder="Enter or paste medical prescription text...&#10;&#10;Example:&#10;Rx&#10;1. Tab Warfarin 5mg OD&#10;2. Tab Ecosprin 75mg HS&#10;3. Tab Atorva 10mg HS"></textarea>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="button" class="btn-primary" id="submitBtn" onclick="analyze()">
+          <span class="btn-shine"></span>
+          <span class="btn-content">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span>Analyze & Verify Clinical Safety</span>
+          </span>
+        </button>
+
+      </section>
+
+      <!-- Right Column: Interactive Results Dashboard -->
+      <section class="panel results-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-step">02</span>
+            <div>
+              <h2 class="panel-heading">Clinical Report & Safety Findings</h2>
+              <p class="panel-subheading">Deterministic safety evaluation and plain-language patient synthesis</p>
+            </div>
+          </div>
+          <div class="results-actions" id="reportActions" style="display: none;">
+            <button type="button" class="action-btn" onclick="copyReport()" title="Copy Explanation">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copy</span>
+            </button>
+            <button type="button" class="action-btn" onclick="speakExplanation()" id="speakBtn" title="Listen to Patient Explanation">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span id="speakLabel">Read Aloud</span>
+            </button>
+            <button type="button" class="action-btn" onclick="window.print()" title="Print Clinical Summary">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="resultsContainer">
+          <div id="results"></div>
+          <!-- Initial Placeholder State -->
+          <div class="empty-state">
+            <div class="empty-illustration">
+              <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+              </svg>
+            </div>
+            <h3 class="empty-title">Awaiting Clinical Input</h3>
+            <p class="empty-desc">Upload a prescription document or click one of the 1-Click Clinical Benchmarks on the left to trigger the full analysis.</p>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modern Notification Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/script.js?v=2.5.2"></script>
+</body>
+</html>
