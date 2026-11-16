@@ -19,7 +19,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app.ocr_processor import extract_text_from_image_bytes
+from app.ocr_processor import extract_text_from_image_bytes, OCRError
 from app.ner_extractor import extract_entities
 from app.interaction_checker import check_interactions
 from app.llm_explainer import generate_explanation
@@ -63,7 +63,11 @@ def index():
 @app.post("/api/analyze/image")
 async def analyze_image(file: UploadFile = File(...)):
     image_bytes = await file.read()
-    raw_text = extract_text_from_image_bytes(image_bytes)
+    try:
+        raw_text = extract_text_from_image_bytes(image_bytes)
+    except OCRError as exc:
+        # 422 = we received the file but can't process it. Never substitute sample data.
+        return JSONResponse(status_code=422, content={"detail": {"code": exc.code, "message": exc.message}})
     result = _run_pipeline(raw_text)
     return JSONResponse(result)
 

@@ -49,15 +49,20 @@ def test_empty_input():
     interactions = check_interactions([])
     assert len(interactions) == 0
 
-def test_ocr_processor_resilience():
-    from app.ocr_processor import extract_text_from_path, extract_text_from_image_bytes
-    # Test path extraction with sample image
+def test_ocr_reads_sample_image():
+    # Real OCR on the sample image. Previously this passed even without Tesseract,
+    # because OCR failures returned a hardcoded sample containing "Warfarin".
+    import pytesseract
+    from app.ocr_processor import extract_text_from_path
+    try:
+        pytesseract.get_tesseract_version()
+    except pytesseract.TesseractNotFoundError:
+        import pytest
+        pytest.skip("Tesseract not installed; OCR failure paths are covered in test_ocr.py")
     sample_path = os.path.join(os.path.dirname(__file__), "..", "sample_images", "sample_rx.png")
-    if os.path.exists(sample_path):
-        text = extract_text_from_path(sample_path)
-        assert isinstance(text, str)
-        assert len(text) > 0
-        assert "Warfarin" in text or "Tab" in text or "Rx" in text
+    text = extract_text_from_path(sample_path)
+    assert "Dolo" in text and "Ecosprin" in text          # words actually printed in the image
+    assert "Warfarin" not in text                          # not in the image: no fake sample data
 
 def test_fastapi_endpoints():
     from fastapi.testclient import TestClient
