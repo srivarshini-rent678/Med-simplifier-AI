@@ -23,7 +23,7 @@ from app.ocr_processor import extract_text_from_image_bytes
 from app.ner_extractor import extract_entities
 from app.interaction_checker import check_interactions
 from app.llm_explainer import generate_explanation
-from data.drug_database import GENERIC_INFO
+from app.openfda_client import enrich_entities
 
 app = FastAPI(title="Prescription Simplifier API")
 
@@ -38,9 +38,8 @@ class TextAnalyzeRequest(BaseModel):
 def _run_pipeline(raw_text: str):
     entities = extract_entities(raw_text)
 
-    # enrich each entity with plain-language drug info
-    for e in entities:
-        e["info"] = GENERIC_INFO.get(e["generic"], {})
+    # enrich each entity with drug info: openFDA label, or local data as fallback
+    enrich_entities(entities)
 
     generics = [e["generic"] for e in entities]
     interactions = check_interactions(generics)

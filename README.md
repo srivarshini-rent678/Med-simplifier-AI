@@ -115,6 +115,22 @@ Runs the full pipeline on a hardcoded sample and prints every stage's
 output — good for a quick sanity check or for showing the pipeline in a
 terminal during a viva/interview.
 
+### Before a demo: warm the openFDA cache
+
+Drug descriptions come from the free openFDA drug label API. The first lookup of each
+drug downloads full labels (a few seconds per drug); after that, answers come from
+`data/openfda_cache.json` instantly for 30 days. To make the first demo request fast,
+fill the cache once beforehand (usually under a minute, needs internet):
+
+```bash
+python scripts/warm_openfda_cache.py            # skips drugs already cached
+python scripts/warm_openfda_cache.py --refresh  # re-download everything
+```
+
+It prints which drugs openFDA found and which use the built-in local descriptions.
+If openFDA is slow or unreachable during the demo, the app falls back to the local
+descriptions automatically (each lookup has an 8-second deadline).
+
 ---
 
 ## Known limitations (be upfront about these in an interview — it shows maturity)
