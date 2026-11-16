@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { Info, Moon, Stethoscope, Sun } from "lucide-react";
 import { useTheme } from "../lib/theme";
 
-export function Header() {
+export function Header({ actions }: { actions?: ReactNode }) {
   const [theme, toggle] = useTheme();
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/85 backdrop-blur-md print:hidden">
@@ -15,6 +16,8 @@ export function Header() {
             <span className="block text-xs text-muted">Understand your prescription</span>
           </span>
         </a>
+        <div className="flex items-center gap-1">
+        {actions}
         <button
           onClick={toggle}
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
@@ -22,6 +25,7 @@ export function Header() {
         >
           {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
         </button>
+        </div>
       </div>
     </header>
   );

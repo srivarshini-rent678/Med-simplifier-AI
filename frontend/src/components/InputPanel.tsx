@@ -19,8 +19,12 @@ const EXAMPLE_TEXT = `Rx
 
 const MAX_MB = 10;
 
-export function InputPanel({ onAnalyze, busy }: { onAnalyze: (input: AnalysisInput) => void; busy: boolean }) {
-  const [tab, setTab] = useState<"image" | "text">("image");
+export function InputPanel({ onAnalyze, busy, initialTab = "image" }: {
+  onAnalyze: (input: AnalysisInput) => void;
+  busy: boolean;
+  initialTab?: "image" | "text";
+}) {
+  const [tab, setTab] = useState<"image" | "text">(initialTab);
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);

@@ -73,6 +73,37 @@
   --shadow-card: 0 1px 2px rgb(15 31 28 / 0.04), 0 10px 30px -14px rgb(15 31 28 / 0.14);
 }
 
+/* Print / "Save as PDF": always light colours, no shadows, compact margins. */
+@media print {
+  :root,
+  .dark {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f3f6f5;
+    --ink: #0f1f1c;
+    --muted: #4b5a57;
+    --line: #d5dfdc;
+    --accent: #0f766e;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3f3f0;
+    --major: #be123c;
+    --major-soft: #fff1f3;
+    --moderate: #b45309;
+    --moderate-soft: #fff7ed;
+    --minor: #0369a1;
+    --minor-soft: #f0f9ff;
+    color-scheme: light;
+  }
+  @page {
+    margin: 14mm;
+  }
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    font-size: 12px;
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

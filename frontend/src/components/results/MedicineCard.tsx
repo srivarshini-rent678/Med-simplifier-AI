@@ -56,10 +56,10 @@ export function MedicineCard({ entity, interactionCount }: { entity: Entity; int
         <div className="space-y-1.5">
           {info.class && <p className="text-xs font-medium tracking-wide text-accent uppercase">{info.class}</p>}
           {info.plain && (
-            <p className={`text-sm leading-relaxed text-ink/80 ${long && !expanded ? "line-clamp-3" : ""}`}>{info.plain}</p>
+            <p className={`text-sm leading-relaxed text-ink/80 print:line-clamp-none ${long && !expanded ? "line-clamp-3" : ""}`}>{info.plain}</p>
           )}
           {long && (
-            <button onClick={() => setExpanded((v) => !v)} className="text-sm font-medium text-accent hover:underline underline-offset-2">
+            <button onClick={() => setExpanded((v) => !v)} className="text-sm font-medium text-accent hover:underline underline-offset-2 print:hidden">
               {expanded ? "Show less" : "Read more"}
             </button>
           )}

@@ -4,13 +4,19 @@ import { Card, CardHeader } from "../ui";
 import { cx, normaliseLine } from "../../lib/format";
 
 /** The original image next to the text that was read from it; lines that produced a medicine are highlighted. */
-export function SourceView({ rawText, imageUrl, entities }: { rawText: string; imageUrl?: string; entities: Entity[] }) {
+export function SourceView({ rawText, imageUrl, entities, corrected = false }: {
+  rawText: string; imageUrl?: string; entities: Entity[]; corrected?: boolean;
+}) {
   const used = new Set(entities.map((e) => normaliseLine(e.line)));
   const lines = rawText.split("\n");
 
   return (
     <Card className="p-5">
-      <CardHeader icon={<FileSearch className="size-5" />} title="What we read" subtitle="Compare the extracted text with your prescription" />
+      <CardHeader
+        icon={<FileSearch className="size-5" />}
+        title={corrected ? "Your corrected list" : "What we read"}
+        subtitle={corrected ? "The text below was rebuilt from your corrections" : "Compare the extracted text with your prescription"}
+      />
       <div className={cx("mt-4 grid gap-4", imageUrl && "md:grid-cols-2")}>
         {imageUrl && (
           <figure className="overflow-hidden rounded-xl border border-line bg-white">

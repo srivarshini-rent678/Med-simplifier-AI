@@ -24,7 +24,7 @@ async function send(request: () => Promise<Response>): Promise<AnalysisResult> {
   try {
     res = await request();
   } catch {
-    throw new AnalysisError("network", "Can't reach the analysis server. Please check that the backend is running.");
+    throw new AnalysisError("network", BACKEND_DOWN);
   }
   if (res.ok) return (await res.json()) as AnalysisResult;
 
@@ -32,7 +32,21 @@ async function send(request: () => Promise<Response>): Promise<AnalysisResult> {
   if (res.status === 422 && isOcrError(body)) {
     throw new AnalysisError("ocr", body.detail.message, body.detail.code, 422);
   }
+  // In development the Vite proxy answers 5xx (with no JSON) when FastAPI isn't running.
+  if (res.status >= 500 && body === null && !(await backendUp())) {
+    throw new AnalysisError("network", BACKEND_DOWN, undefined, res.status);
+  }
   throw new AnalysisError("server", `The server had a problem (HTTP ${res.status}). Please try again.`, undefined, res.status);
+}
+
+const BACKEND_DOWN = "Can't reach the analysis server. Please check that the backend is running.";
+
+async function backendUp(): Promise<boolean> {
+  try {
+    return (await fetch("/api/health")).ok;
+  } catch {
+    return false;
+  }
 }
 
 export function analyzeImage(file: File): Promise<AnalysisResult> {

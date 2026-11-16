@@ -87,14 +87,26 @@ pip install -r requirements.txt
 #   Mac:     brew install tesseract
 #   Linux:   sudo apt install tesseract-ocr
 
-# (optional) enable real LLM explanations instead of the template fallback:
-export ANTHROPIC_API_KEY=your_key_here     # Windows: set ANTHROPIC_API_KEY=...
+# (optional) AI explanations: copy .env.example to .env and add a free Groq key
+#   GROQ_API_KEY=gsk_...       (without a key, a built-in template explanation is used)
+
+# Build the React frontend once (needs Node.js 20+)
+cd frontend
+npm install
+npm run build
+cd ..
 
 uvicorn app.main:app --reload
 ```
 
-Open **http://127.0.0.1:8000** — upload `sample_images/sample_rx.png` or
-paste text like:
+Open **http://127.0.0.1:8000** for the app (the original page is still at
+**/legacy**). Rebuild the frontend and restart the server after frontend changes.
+
+**Frontend development** (live reload): run `uvicorn app.main:app --reload` in one
+terminal and `npm run dev` inside `frontend/` in another, then open
+**http://localhost:5173** (API calls are proxied to port 8000).
+
+Upload `sample_images/sample_rx.png` or paste text like:
 
 ```
 Tab Warfarin 5mg OD

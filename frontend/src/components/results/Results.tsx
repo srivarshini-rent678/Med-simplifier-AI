@@ -7,6 +7,7 @@ import { SafetyPanel } from "./SafetyPanel";
 import { DailySchedule } from "./DailySchedule";
 import { ExplanationCard } from "./ExplanationCard";
 import { SourceView } from "./SourceView";
+import { ReviewPanel } from "./ReviewPanel";
 import { Card } from "../ui";
 import { cx, parseExplanation } from "../../lib/format";
 
@@ -29,7 +30,20 @@ const reveal = (i: number) => ({
   transition: { duration: 0.35, delay: i * 0.06, ease: "easeOut" as const },
 });
 
-export function Results({ result, imageUrl }: { result: AnalysisResult; imageUrl?: string }) {
+export interface ResultsProps {
+  result: AnalysisResult;
+  imageUrl?: string;
+  /** Re-run the analysis on corrected text */
+  onCorrect: (text: string) => void;
+  refreshing: boolean;
+  reviewError?: string;
+  /** The user edited the medicines, so raw_text is the rebuilt text, not the OCR output */
+  corrected: boolean;
+}
+
+const printDate = new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" });
+
+export function Results({ result, imageUrl, onCorrect, refreshing, reviewError, corrected }: ResultsProps) {
   const { entities, interactions } = result;
   const majors = interactions.filter((i) => i.severity === "major").length;
   const fromFda = entities.filter((e) => e.info.source === "openFDA").length;
@@ -46,16 +60,23 @@ export function Results({ result, imageUrl }: { result: AnalysisResult; imageUrl
           <Pill className="mx-auto size-8 text-muted" aria-hidden />
           <h2 className="mt-3 font-semibold">No medicines recognised</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted">
-            We read the text below but didn't find any medicine names we know. Check the text matches your prescription, or try typing it in.
+            We read the text below but didn't find any medicine names we know. Add them yourself with “Review & correct”, or start again and type the prescription.
           </p>
         </Card>
+        <ReviewPanel entities={entities} onSubmit={onCorrect} busy={refreshing} error={reviewError} fromImage={!!imageUrl && !corrected} />
         <SourceView rawText={result.raw_text} imageUrl={imageUrl} entities={entities} />
       </motion.div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className={cx("space-y-6 transition-opacity", refreshing && "pointer-events-none opacity-60")} aria-busy={refreshing}>
+      {/* Only on paper: a title for the printed report */}
+      <div className="hidden print:block">
+        <h1 className="text-xl font-semibold">MedSimplifier — prescription summary</h1>
+        <p className="text-sm text-muted">{printDate.format(new Date())}{corrected ? " · medicines corrected by the patient" : ""}</p>
+      </div>
+
       <motion.div {...reveal(0)} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={<Pill className="size-5" />} value={entities.length} label={entities.length === 1 ? "medicine" : "medicines"} />
         <Stat
@@ -66,6 +87,10 @@ export function Results({ result, imageUrl }: { result: AnalysisResult; imageUrl
         />
         <Stat icon={<Landmark className="size-5" />} value={`${fromFda}/${entities.length}`} label="described by openFDA" />
         <Stat icon={<Sparkles className="size-5" />} value={explanationKind === "ai" ? "AI" : "Standard"} label="explanation" />
+      </motion.div>
+
+      <motion.div {...reveal(1)} className={cx(refreshing && "pointer-events-auto")}>
+        <ReviewPanel entities={entities} onSubmit={onCorrect} busy={refreshing} error={reviewError} fromImage={!!imageUrl && !corrected} />
       </motion.div>
 
       {/* Safety first on small screens; beside the medicines on wide ones. */}
@@ -82,7 +107,7 @@ export function Results({ result, imageUrl }: { result: AnalysisResult; imageUrl
 
       <motion.div {...reveal(3)}><DailySchedule entities={entities} /></motion.div>
       <motion.div {...reveal(4)}><ExplanationCard explanation={result.explanation} /></motion.div>
-      <motion.div {...reveal(5)}><SourceView rawText={result.raw_text} imageUrl={imageUrl} entities={entities} /></motion.div>
+      <motion.div {...reveal(5)}><SourceView rawText={result.raw_text} imageUrl={imageUrl} entities={entities} corrected={corrected} /></motion.div>
     </div>
   );
 }

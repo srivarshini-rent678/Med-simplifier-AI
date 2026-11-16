@@ -26,6 +26,8 @@ function InteractionItem({ item, defaultOpen }: { item: Interaction; defaultOpen
         <Badge tone={s.tone}>{s.label}</Badge>
         <ChevronDown className={cx("size-4 shrink-0 text-muted transition-transform", open && "rotate-180")} aria-hidden />
       </button>
+      {/* On paper every reason is shown, even if collapsed on screen. */}
+      {!open && <p className="hidden px-3.5 pb-3.5 pl-11 text-sm print:block">{item.reason}</p>}
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
