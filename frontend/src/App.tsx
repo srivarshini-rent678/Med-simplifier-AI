@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { CircleAlert, FileText, History, ImageOff, Landmark, Printer, RotateCcw, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
+import { CircleAlert, FileText, ImageOff, Landmark, RotateCcw, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Disclaimer, Header } from "./components/Header";
 import { HistoryMenu } from "./components/HistoryMenu";
@@ -26,14 +26,14 @@ type State =
       input: AnalysisInput;
       result: AnalysisResult;
       source: Source;
-      refreshing: boolean;        // re-analysing after the user corrected the medicines
+      refreshing: boolean;
       reviewError?: string;
       corrected: boolean;
       historyId?: string;
-      savedAt?: string;           // set when opened from history
+      savedAt?: string;
     };
 
-const fade = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: 0.25 } };
+const fade = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: 0.22 } };
 const savedDate = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 function errorMessage(e: unknown): AnalysisError {
@@ -48,7 +48,7 @@ export default function App() {
   const imageUrl = state.status !== "idle" && state.input.kind === "image" ? state.input.url : undefined;
 
   useEffect(() => {
-    const t = setTimeout(preloadResults, 1500);
+    const t = setTimeout(preloadResults, 1200);
     return () => clearTimeout(t);
   }, []);
 
@@ -109,47 +109,25 @@ export default function App() {
     setState({ status: "idle" });
   }
 
+  const prescriptionMeta =
+    state.status === "done"
+      ? state.savedAt
+        ? `Saved ${savedDate.format(new Date(state.savedAt))}`
+        : state.input.kind === "image"
+          ? `${state.input.file.name} · ${state.result.entities.length} medicines`
+          : `Typed prescription · ${state.result.entities.length} medicines`
+      : undefined;
+
   return (
     <div className="flex min-h-dvh flex-col">
       <Header actions={<HistoryMenu entries={history} onOpen={openFromHistory} onClear={() => setHistory(clearHistory())} />} />
       <Disclaimer />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 print:p-0">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 print:p-0">
         <AnimatePresence mode="wait">
           {state.status === "done" ? (
-            <motion.div key="done" {...fade} className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
-              <aside className="lg:sticky lg:top-24 print:hidden">
-                <Card className="overflow-hidden">
-                  {imageUrl ? (
-                    <img src={imageUrl} alt="Your prescription" className="max-h-56 w-full border-b border-line bg-white object-contain" />
-                  ) : (
-                    <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-3 text-sm text-muted">
-                      {state.savedAt ? <History className="size-4" aria-hidden /> : <FileText className="size-4" aria-hidden />}
-                      {state.savedAt ? "Saved analysis" : state.source === "image" ? "From a photo" : "Typed prescription"}
-                    </div>
-                  )}
-                  <div className="space-y-3 p-4">
-                    <div>
-                      <p className="font-semibold">Your prescription</p>
-                      <p className="text-sm text-muted">
-                        {state.savedAt
-                          ? `Saved ${savedDate.format(new Date(state.savedAt))}`
-                          : state.input.kind === "image"
-                            ? state.input.file.name
-                            : `${state.result.entities.length} medicines`}
-                        {state.corrected && " · corrected"}
-                      </p>
-                    </div>
-                    <Button className="w-full" onClick={() => window.print()}>
-                      <Printer className="size-4" aria-hidden /> Print / Save as PDF
-                    </Button>
-                    <Button variant="secondary" className="w-full" onClick={() => reset()}>
-                      <RotateCcw className="size-4" aria-hidden /> New analysis
-                    </Button>
-                  </div>
-                </Card>
-              </aside>
-              <Suspense fallback={<Card className="h-40 animate-pulse" />}>
+            <motion.div key="done" {...fade}>
+              <Suspense fallback={<Card className="h-48 animate-pulse" />}>
                 <Results
                   result={state.result}
                   imageUrl={imageUrl}
@@ -157,13 +135,15 @@ export default function App() {
                   refreshing={state.refreshing}
                   reviewError={state.reviewError}
                   corrected={state.corrected}
+                  onNewAnalysis={() => reset()}
+                  prescriptionMeta={prescriptionMeta}
                 />
               </Suspense>
             </motion.div>
           ) : state.status === "loading" ? (
-            <motion.div key="loading" {...fade} className="mx-auto max-w-md space-y-4">
+            <motion.div key="loading" {...fade} className="mx-auto max-w-md space-y-4 py-6">
               <div className="text-center">
-                <h1 className="text-2xl font-semibold tracking-tight">Reading your prescription…</h1>
+                <h1 className="text-2xl font-bold tracking-tight">Reading your prescription…</h1>
                 <p className="mt-1 text-muted">This usually takes a few seconds.</p>
               </div>
               {state.input.kind === "image" && (
@@ -174,14 +154,16 @@ export default function App() {
               <ProgressStepper />
             </motion.div>
           ) : (
-            <motion.div key="input" {...fade} className="mx-auto max-w-2xl">
+            <motion.div key="input" {...fade} className="mx-auto max-w-2xl py-4">
               <div className="mb-8 text-center">
-                <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
+                <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-semibold text-accent">
                   <ShieldCheck className="size-3.5" aria-hidden /> Free · private · no sign-up
                 </p>
-                <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Understand your prescription</h1>
-                <p className="mx-auto mt-3 max-w-lg text-balance text-muted">
-                  Upload a photo or paste the text. We'll list your medicines, check them against each other and explain everything in plain language.
+                <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                  Understand your prescription
+                </h1>
+                <p className="mx-auto mt-3 max-w-lg text-base text-balance text-muted">
+                  Upload a photo or paste the text. We'll organise your medicines, build your daily schedule, check for drug interactions, and explain everything in plain language.
                 </p>
               </div>
 
@@ -201,9 +183,12 @@ export default function App() {
                   { icon: Landmark, title: "Official drug labels", text: "From the US FDA (openFDA)" },
                   { icon: Sparkles, title: "Plain language", text: "Explained simply by AI" },
                 ].map(({ icon: Icon, title, text }) => (
-                  <li key={title} className="flex items-center gap-3 rounded-xl px-2 py-1">
+                  <li key={title} className="flex items-center gap-3 rounded-xl border border-line/70 bg-surface px-3.5 py-2.5 shadow-2xs">
                     <Icon className="size-5 shrink-0 text-accent" aria-hidden />
-                    <span><span className="block font-medium">{title}</span><span className="block text-muted">{text}</span></span>
+                    <span>
+                      <span className="block font-semibold text-ink">{title}</span>
+                      <span className="block text-xs text-muted">{text}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -212,7 +197,7 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      <footer className="border-t border-line py-6 text-center text-xs text-muted print:hidden">
+      <footer className="border-t border-line py-5 text-center text-xs text-muted print:hidden">
         MedSimplifier · Educational tool — not a substitute for professional medical advice ·{" "}
         <a href="/legacy" className="underline underline-offset-2 hover:text-ink">original version</a>
       </footer>

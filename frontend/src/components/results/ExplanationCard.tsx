@@ -1,41 +1,375 @@
+import { useState } from "react";
 import Markdown, { type Components } from "react-markdown";
-import { CircleAlert, Sparkles } from "lucide-react";
-import { Badge, Card, CardHeader } from "../ui";
-import { parseExplanation } from "../../lib/format";
+import {
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  CircleAlert,
+  HeartHandshake,
+  Info,
+  Pill,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  TriangleAlert,
+} from "lucide-react";
+import type { Entity, Interaction } from "../../types";
+import { Badge, Button, Card } from "../ui";
+import { cx, genericLabel, parseExplanation, titleCase } from "../../lib/format";
+import { decodeFrequency } from "../../lib/frequency";
+import { splitExplanationByMedicine, type LineVerification } from "../../lib/verification";
 
-// Styles for the markdown elements. react-markdown never renders raw HTML from the text.
 const MD: Components = {
-  h1: ({ children }) => <h3 className="mt-5 mb-2 text-base font-semibold first:mt-0">{children}</h3>,
-  h2: ({ children }) => <h3 className="mt-5 mb-2 text-base font-semibold first:mt-0">{children}</h3>,
-  h3: ({ children }) => <h4 className="mt-4 mb-1.5 font-semibold first:mt-0">{children}</h4>,
-  p: ({ children }) => <p className="my-2 leading-relaxed text-ink/85">{children}</p>,
+  h1: ({ children }) => <h4 className="mt-4 mb-1.5 text-base font-bold first:mt-0">{children}</h4>,
+  h2: ({ children }) => <h4 className="mt-4 mb-1.5 text-base font-bold first:mt-0">{children}</h4>,
+  h3: ({ children }) => <h5 className="mt-3 mb-1 font-semibold first:mt-0">{children}</h5>,
+  p: ({ children }) => <p className="my-1.5 leading-relaxed text-ink/90">{children}</p>,
   ul: ({ children }) => <ul className="my-2 space-y-1.5 pl-5 [&>li]:list-disc [&>li]:marker:text-accent">{children}</ul>,
   ol: ({ children }) => <ol className="my-2 list-decimal space-y-1.5 pl-5">{children}</ol>,
-  li: ({ children }) => <li className="leading-relaxed text-ink/85">{children}</li>,
+  li: ({ children }) => <li className="leading-relaxed text-ink/90">{children}</li>,
   strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
-  hr: () => <hr className="my-4 border-line" />,
+  em: ({ children }) => <span className="not-italic text-ink/85">{children}</span>,
+  hr: () => <hr className="my-3 border-line" />,
   a: ({ children, href }) => <a href={href} target="_blank" rel="noreferrer noopener" className="text-accent underline">{children}</a>,
   img: () => null,
 };
 
-export function ExplanationCard({ explanation }: { explanation: string }) {
+export interface ExplanationCardProps {
+  explanation: string;
+  entities: Entity[];
+  interactions: Interaction[];
+  verifications: LineVerification[];
+  confirmedRows?: Record<number, boolean>;
+  onNavigateVerify?: () => void;
+}
+
+export function ExplanationCard({
+  explanation,
+  entities,
+  interactions,
+  verifications,
+  confirmedRows = {},
+  onNavigateVerify,
+}: ExplanationCardProps) {
+  const [showFullNarrative, setShowFullNarrative] = useState(false);
   const parsed = parseExplanation(explanation);
-  const badge =
-    parsed.kind === "ai" ? <Badge tone="accent" icon={<Sparkles className="size-3.5" />}>Written by AI</Badge>
-      : <Badge>Standard explanation</Badge>;
+  const { perMedicine, closingNotes } = splitExplanationByMedicine(parsed.markdown, entities);
+
+  const isAi = parsed.kind === "ai";
 
   return (
-    <Card className="p-5 sm:p-6">
-      <CardHeader icon={<Sparkles className="size-5" />} title="In plain language" subtitle="What your prescription means" right={badge} />
-      {parsed.kind === "fallback" && (
-        <div role="status" className="mt-4 flex gap-2.5 rounded-xl bg-moderate-soft p-3 text-sm">
-          <CircleAlert className="mt-0.5 size-4 shrink-0 text-moderate" aria-hidden />
-          <p>The AI explanation isn't available right now, so this is the standard explanation built from the same checked data.</p>
+    <div className="space-y-6">
+      {/* Top Banner: Purpose + AI & Medical Disclaimer */}
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+              <BookOpen className="size-6" aria-hidden />
+            </span>
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-ink">
+                Understand My Prescription
+              </h2>
+              <p className="mt-0.5 text-sm text-muted">
+                Every medicine on your prescription explained in clear, everyday language.
+              </p>
+            </div>
+          </div>
+
+          <Badge tone="accent" icon={<Sparkles className="size-3.5" />}>
+            {isAi ? "AI-Generated Plain Language" : "Standard Verified Template"}
+          </Badge>
         </div>
-      )}
-      <div className="mt-3 text-[15px]">
-        <Markdown components={MD}>{parsed.markdown}</Markdown>
+
+        {/* Clear Medical & AI Disclaimer */}
+        <div className="mt-4 flex items-start gap-3 rounded-xl border border-accent/25 bg-accent-soft/50 px-4 py-3 text-sm text-ink/90">
+          <Info className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
+          <div>
+            <p className="font-semibold text-ink">
+              Educational summary — not a substitute for professional medical advice
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink/80">
+              {isAi
+                ? "These plain-language explanations are generated by AI strictly from your identified medicines and official US FDA / reference drug data. Always follow your doctor's or pharmacist's instructions."
+                : "These explanations are built directly from our verified reference data and official US FDA drug labels. Always follow your doctor's or pharmacist's instructions."}
+            </p>
+          </div>
+        </div>
+
+        {parsed.kind === "fallback" && (
+          <div role="status" className="mt-3 flex gap-2.5 rounded-xl bg-moderate-soft p-3 text-xs text-ink">
+            <CircleAlert className="mt-0.5 size-4 shrink-0 text-moderate" aria-hidden />
+            <p>
+              Live AI phrasing was unavailable for this request, so MedSimplifier used its built-in template explanation from the same verified drug and interaction data.
+            </p>
+          </div>
+        )}
+      </Card>
+
+      {/* Individual Medicine Explanation Cards (2-Column Grid on Laptop) */}
+      <div className="grid gap-5 md:grid-cols-2">
+        {entities.map((entity, index) => {
+          const verification = verifications[index];
+          const confirmed = Boolean(confirmedRows[index]);
+          const doseVerified = Boolean(entity.dosage) && (!verification.dosageUncertain || confirmed);
+          const freqVerified = Boolean(entity.frequency);
+          const freq = decodeFrequency(entity.frequency);
+          const aiText = perMedicine.get(index);
+          const sameName = entity.drug_mention.toLowerCase() === entity.generic.toLowerCase();
+
+          // Find any interactions that involve this medicine
+          const genericParts = entity.generic.split("+").map((p) => p.trim().toLowerCase());
+          const relatedInteractions = interactions.filter(
+            (i) => genericParts.includes(i.drug_a) || genericParts.includes(i.drug_b),
+          );
+
+          // Everyday explanation fallback if AI bullet wasn't matched separately
+          const everydayExplanation =
+            aiText ||
+            entity.info.plain ||
+            (entity.generic.includes("+")
+              ? `This is a combination medicine containing ${genericLabel(entity.generic)}. Check your prescription or ask your pharmacist for detailed instructions.`
+              : "Check your prescription label or ask your pharmacist for more details about this medicine.");
+
+          return (
+            <Card key={`${entity.generic}-${index}`} className="flex h-full flex-col justify-between p-5 sm:p-6">
+              <div className="space-y-4">
+                {/* 1. Medicine Name & Generic */}
+                <div className="flex items-start justify-between gap-3 border-b border-line/70 pb-3.5">
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                      <Pill className="size-5" aria-hidden />
+                    </span>
+                    <div>
+                      <h3 className="text-xl font-bold tracking-tight text-ink">
+                        {entity.drug_mention}
+                      </h3>
+                      <p className="text-sm font-medium text-muted">
+                        {sameName ? "Generic medicine" : `Active ingredient: ${genericLabel(entity.generic)}`}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge tone="neutral">Medicine #{index + 1}</Badge>
+                </div>
+
+                {/* 2. What it is generally used for */}
+                <div className="rounded-xl bg-surface-2 px-4 py-3">
+                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                    What it is generally used for
+                  </p>
+                  <p className="mt-1 text-base font-bold text-ink">
+                    {entity.info.typical_use || entity.info.class || "See your doctor's prescription"}
+                  </p>
+                  {entity.info.class && entity.info.typical_use && (
+                    <p className="mt-0.5 text-xs font-medium text-accent">
+                      Medicine family: {entity.info.class}
+                    </p>
+                  )}
+                </div>
+
+                {/* 3. What it does, in simple everyday language */}
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                    How it helps (in plain language)
+                  </p>
+                  <div className="mt-1.5 text-[15px] leading-relaxed text-ink/90">
+                    <Markdown components={MD}>{everydayExplanation}</Markdown>
+                  </div>
+                </div>
+
+                {/* 4. Prescribed dosage and frequency (ONLY when verified!) */}
+                <div
+                  className={cx(
+                    "rounded-xl border px-4 py-3",
+                    doseVerified && freqVerified
+                      ? "border-verified/30 bg-verified-soft/40"
+                      : "border-moderate/40 bg-moderate-soft/50",
+                  )}
+                >
+                  <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+                    {doseVerified && freqVerified ? (
+                      <>
+                        <CheckCircle2 className="size-3.5 text-verified" aria-hidden />
+                        <span>Your Prescribed Dose & Schedule</span>
+                      </>
+                    ) : (
+                      <>
+                        <TriangleAlert className="size-3.5 text-moderate" aria-hidden />
+                        <span>Dose / Timing Needs Verification</span>
+                      </>
+                    )}
+                  </p>
+
+                  {doseVerified && freqVerified ? (
+                    <p className="mt-1 text-base font-bold text-ink">
+                      Take <span className="tabular">{entity.dosage}</span> — {freq.label.toLowerCase()} ({entity.frequency})
+                    </p>
+                  ) : (
+                    <div className="mt-1 space-y-1 text-sm">
+                      <p className="font-semibold text-ink">
+                        {doseVerified ? (
+                          <>Dose: <span className="tabular">{entity.dosage}</span> · </>
+                        ) : (
+                          <>Dose on scan: <span className="text-moderate">{entity.dosage ?? "Not found"} (Unverified)</span> · </>
+                        )}
+                        {freqVerified ? (
+                          <>Timing: {freq.label} ({entity.frequency})</>
+                        ) : (
+                          <span className="text-moderate">Timing not found</span>
+                        )}
+                      </p>
+                      <p className="text-xs text-ink/80">
+                        Because text recognition was uncertain on this line, please check your paper prescription before taking this dose.
+                      </p>
+                      {onNavigateVerify && (
+                        <button
+                          type="button"
+                          onClick={onNavigateVerify}
+                          className="mt-1 inline-block text-xs font-semibold text-moderate underline underline-offset-2 hover:text-ink print:hidden"
+                        >
+                          Verify or correct in What We Read →
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 5. Important instructions or cautions when supported by available data */}
+              {(verification.explicitInstructions.length > 0 ||
+                freq.note ||
+                relatedInteractions.length > 0) && (
+                <div className="mt-4 space-y-2 border-t border-line/70 pt-3.5 text-xs">
+                  <p className="font-semibold tracking-wide text-muted uppercase">
+                    Important instructions & cautions
+                  </p>
+                  {verification.explicitInstructions.length > 0 && (
+                    <p className="text-sm font-medium text-ink">
+                      • Written on prescription:{" "}
+                      <span className="font-bold text-accent">
+                        {verification.explicitInstructions.join(" · ")}
+                      </span>
+                    </p>
+                  )}
+                  {freq.note && <p className="text-ink/80">• {freq.note}</p>}
+                  {relatedInteractions.map((inter, idx) => (
+                    <p key={idx} className="font-medium text-major">
+                      • {titleCase(inter.severity)} interaction with{" "}
+                      {titleCase(
+                        genericParts.includes(inter.drug_a) ? inter.drug_b : inter.drug_a,
+                      )}
+                      : {inter.reason}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </Card>
+          );
+        })}
       </div>
-    </Card>
+
+      {/* Separate Section for Interaction / Safety Explanation */}
+      <Card className="p-5 sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <span
+            className={cx(
+              "grid size-11 shrink-0 place-items-center rounded-xl",
+              interactions.length > 0
+                ? "bg-major-soft text-major"
+                : "bg-verified-soft text-verified",
+            )}
+          >
+            {interactions.length > 0 ? (
+              <ShieldAlert className="size-6" aria-hidden />
+            ) : (
+              <ShieldCheck className="size-6" aria-hidden />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-lg font-bold tracking-tight text-ink">
+              How Your Medicines Work Together (Safety & Interactions)
+            </h3>
+            <p className="mt-0.5 text-sm text-muted">
+              Checked deterministically across our reference drug-interaction dataset.
+            </p>
+
+            {interactions.length > 0 ? (
+              <div className="mt-4 space-y-3">
+                {interactions.map((item, i) => (
+                  <div
+                    key={i}
+                    className={cx(
+                      "rounded-xl border p-4",
+                      item.severity === "major"
+                        ? "border-major/40 bg-major-soft/60"
+                        : item.severity === "moderate"
+                          ? "border-moderate/40 bg-moderate-soft/60"
+                          : "border-minor/40 bg-minor-soft/60",
+                    )}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-base font-bold text-ink">
+                        {titleCase(item.drug_a)} + {titleCase(item.drug_b)}
+                      </p>
+                      <Badge tone={item.severity}>{titleCase(item.severity)} Interaction</Badge>
+                    </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink/90">{item.reason}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-4 rounded-xl border border-verified/30 bg-verified-soft/40 p-4 text-sm text-ink/90">
+                <p className="font-bold text-ink">
+                  No known conflicts found between these medicines
+                </p>
+                <p className="mt-1 text-ink/80">
+                  None of the medicines detected on your prescription are flagged as interacting in our reference dataset. Because reference lists cover common interactions only, always tell your doctor or pharmacist about every medicine or supplement you take.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {/* Gentle Closing Reminder & Expandable Full Narrative */}
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+              <HeartHandshake className="size-5" aria-hidden />
+            </span>
+            <div className="max-w-3xl space-y-1 text-sm leading-relaxed text-ink/85">
+              <h3 className="text-base font-bold text-ink">Safe Medication Reminder</h3>
+              {closingNotes.length > 0 ? (
+                <Markdown components={MD}>{closingNotes.join("\n\n")}</Markdown>
+              ) : (
+                <p>
+                  Take each medicine exactly as your doctor or pharmacist instructed. Never stop, start, or change a dose without consulting your healthcare provider first.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowFullNarrative((v) => !v)}
+            className="print:hidden"
+          >
+            <span>{showFullNarrative ? "Hide full AI text" : "View full AI text"}</span>
+            <ChevronDown
+              className={cx("size-4 transition-transform", showFullNarrative && "rotate-180")}
+              aria-hidden
+            />
+          </Button>
+        </div>
+
+        {showFullNarrative && (
+          <div className="mt-4 border-t border-line pt-4 text-sm">
+            <Markdown components={MD}>{parsed.markdown}</Markdown>
+          </div>
+        )}
+      </Card>
+    </div>
   );
 }

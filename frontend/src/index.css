@@ -14,42 +14,46 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Design tokens. One accent (deep teal); severity colours carry meaning only. */
+/* Healthcare design tokens: calm clinical teal + high-contrast semantic status tokens. */
 :root {
-  --bg: #f6f9f8;
+  --bg: #f4f8f7;
   --surface: #ffffff;
-  --surface-2: #eef4f2;
-  --ink: #0f1f1c;
-  --muted: #5b6b68;
-  --line: #dde7e4;
+  --surface-2: #edf4f2;
+  --ink: #0c1d1a;
+  --muted: #4e615e;
+  --line: #d6e3e0;
   --accent: #0f766e;
   --accent-ink: #ffffff;
-  --accent-soft: #e3f3f0;
+  --accent-soft: #e0f2ef;
+  --verified: #15803d;
+  --verified-soft: #dcfce7;
   --major: #be123c;
-  --major-soft: #fff1f3;
+  --major-soft: #ffe4e8;
   --moderate: #b45309;
-  --moderate-soft: #fff7ed;
+  --moderate-soft: #fef3c7;
   --minor: #0369a1;
-  --minor-soft: #f0f9ff;
+  --minor-soft: #e0f2fe;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b1413;
-  --surface: #12201e;
-  --surface-2: #172a27;
-  --ink: #e3eeec;
-  --muted: #93a6a2;
-  --line: #243835;
+  --bg: #0a1211;
+  --surface: #111e1c;
+  --surface-2: #172926;
+  --ink: #e6f1ef;
+  --muted: #98aba7;
+  --line: #233834;
   --accent: #2dd4bf;
   --accent-ink: #04201c;
-  --accent-soft: #10302c;
+  --accent-soft: #11322e;
+  --verified: #4ade80;
+  --verified-soft: #112d1e;
   --major: #fb7185;
-  --major-soft: #2a1218;
+  --major-soft: #2c1219;
   --moderate: #fbbf24;
-  --moderate-soft: #2a1e0c;
+  --moderate-soft: #2b1f0d;
   --minor: #38bdf8;
-  --minor-soft: #0c2231;
+  --minor-soft: #0d2433;
   color-scheme: dark;
 }
 
@@ -64,13 +68,15 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-verified: var(--verified);
+  --color-verified-soft: var(--verified-soft);
   --color-major: var(--major);
   --color-major-soft: var(--major-soft);
   --color-moderate: var(--moderate);
   --color-moderate-soft: var(--moderate-soft);
   --color-minor: var(--minor);
   --color-minor-soft: var(--minor-soft);
-  --shadow-card: 0 1px 2px rgb(15 31 28 / 0.04), 0 10px 30px -14px rgb(15 31 28 / 0.14);
+  --shadow-card: 0 1px 3px rgb(12 29 26 / 0.05), 0 8px 24px -12px rgb(12 29 26 / 0.1);
 }
 
 /* Print / "Save as PDF": always light colours, no shadows, compact margins. */
@@ -86,6 +92,8 @@
     --accent: #0f766e;
     --accent-ink: #ffffff;
     --accent-soft: #e3f3f0;
+    --verified: #15803d;
+    --verified-soft: #dcfce7;
     --major: #be123c;
     --major-soft: #fff1f3;
     --moderate: #b45309;
@@ -95,7 +103,7 @@
     color-scheme: light;
   }
   @page {
-    margin: 14mm;
+    margin: 12mm;
   }
   body {
     print-color-adjust: exact;
@@ -107,11 +115,13 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    font-size: 16px;
   }
   body {
     @apply bg-bg font-sans text-ink antialiased;
     font-feature-settings: "cv11", "ss01";
     min-height: 100dvh;
+    line-height: 1.5;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
